@@ -3,8 +3,15 @@
 A simple login page. Actix Web backend, React 19 + Vite frontend, credentials
 held in a plain `.txt` file — no database.
 
+**Repository:** <https://github.com/Irfan-28/login-app-rust-react>
+
+```bash
+git clone https://github.com/Irfan-28/login-app-rust-react.git
+cd login-app-rust-react
 ```
-LOGIN 3/
+
+```
+login-app-rust-react/
 ├── backend/    Actix Web  → http://localhost:7000
 └── frontend/   React 19   → http://localhost:5174
 ```
@@ -37,7 +44,7 @@ Seeded accounts:
 **1. Backend** (Rust + MinGW — see "Toolchain" below)
 
 ```powershell
-cd "D:\LOGIN 3\backend"
+cd backend
 $env:Path = "$env:USERPROFILE\w64devkit\w64devkit\bin;$env:USERPROFILE\.cargo\bin;$env:Path"
 cargo run --release
 ```
@@ -45,7 +52,7 @@ cargo run --release
 **2. Frontend** (needs Node)
 
 ```powershell
-cd "D:\LOGIN 3\frontend"
+cd frontend
 npm install
 npm run dev
 ```
