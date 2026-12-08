@@ -41,11 +41,11 @@ Seeded accounts:
 
 ## Run it
 
-**1. Backend** (Rust + MinGW — see "Toolchain" below)
+**1. Backend** (needs Rust — see "Toolchain" below)
 
 ```powershell
 cd backend
-$env:Path = "$env:USERPROFILE\w64devkit\w64devkit\bin;$env:USERPROFILE\.cargo\bin;$env:Path"
+$env:Path = "$env:USERPROFILE\.cargo\bin;$env:Path"
 cargo run --release
 ```
 
@@ -63,50 +63,27 @@ message appears for bad credentials.
 
 ## Toolchain
 
-Rust was installed with rustup using the **GNU** target rather than the default
-MSVC one, because this machine has no C/C++ linker:
+Built with the default **MSVC** target:
 
-- `link.exe` — absent (no Visual Studio or Build Tools installed)
-- `gcc` / `clang` — absent
+| Component | Location |
+|---|---|
+| rustup + Rust | `%USERPROFILE%\.cargo` |
+| Default toolchain | `stable-x86_64-pc-windows-msvc` |
+| Visual Studio 2022 (C++ workload) | `C:\Program Files\Microsoft Visual Studio\2022\Community` |
+| Windows SDK | `10.0.26100.0` |
 
-What is installed instead:
+`link.exe` sits under `VC\Tools\MSVC\<version>\bin\Hostx64\x64` and does **not**
+need to be on `PATH` — rustc locates it through the Visual Studio installation.
+Build artifacts go to the default `backend/target/`.
 
-| Component                    | Location                                             |
-|------------------------------|------------------------------------------------------|
-| rustup + Rust 1.100.1        | `%USERPROFILE%\.cargo`                               |
-| Default toolchain            | `stable-x86_64-pc-windows-gnu`                       |
-| MinGW-w64 (gcc 16.2.0)       | `%USERPROFILE%\w64devkit\w64devkit\bin`              |
-
-`w64devkit\bin` must be on `PATH` **before** `cargo` runs, or the build fails
-with a linker-not-found error.
-
-**One local fix was required:** this GCC build ships `libgcc.a` but no
-`libgcc_eh.a`, and Rust's GNU target links with `-lgcc_eh`, so the build failed
-with `cannot find -lgcc_eh`. An **empty archive** was created to satisfy it:
-
-```powershell
-cd "$env:USERPROFILE\w64devkit\w64devkit\lib\gcc\x86_64-w64-mingw32\16.2.0"
-ar rcs libgcc_eh.a      # exception handling already lives in libgcc.a
-```
-
-If w64devkit is ever reinstalled, this step must be repeated.
-
-### Disk space
-
-This machine is short on disk, which shaped the setup:
-
-- `D:` has only **0.37 GB** free, so build artifacts cannot live there.
-  `backend/.cargo/config.toml` redirects `target-dir` to
-  `C:\Users\Techtez\.cargo\login3-target`.
-- `C:` had 2.49 GB free, which is why VS Build Tools (6.71 GB) was impossible
-  and MinGW-w64 was used instead.
-- The unused MSVC Rust toolchain was uninstalled to reclaim ~0.7 GB.
-- `actix-web` is built with `default-features = false` to drop the zstd /
-  brotli / gzip compression crates. Response compression is pointless for a
-  localhost login API, and this roughly halves the build size.
-
-If the build fails with `os error 112` (no space left on device), free space on
-`C:` and retry — `cargo clean` removes the target directory first.
+> **Build history.** This project was originally built against the
+> `x86_64-pc-windows-gnu` target with a portable MinGW-w64 toolchain, because
+> Visual Studio could not be installed at the time (`C:` had 2.49 GB free
+> against the 6.71 GB it requires). That route needed three workarounds: an
+> empty `libgcc_eh.a` archive to satisfy `-lgcc_eh`, a `target-dir` redirect
+> onto `C:` because `D:` was full, and a slimmed `actix-web` using
+> `default-features = false` to halve the build size. All three have since been
+> reverted and MinGW-w64 uninstalled.
 
 ## API
 

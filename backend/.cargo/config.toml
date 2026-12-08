@@ -1,4 +1,0 @@
-# D: only has ~0.37 GB free, which is not enough for a Rust build.
-# Send build artifacts to C: instead so `cargo run` works without env vars.
-[build]
-target-dir = "C:/Users/Techtez/.cargo/login3-target"

@@ -5,11 +5,7 @@ edition = "2021"
 description = "Simple login API that validates credentials from a text file"
 
 [dependencies]
-# default-features = false drops the compression crates (zstd, brotli, gzip)
-# and cookies. Response compression is pointless for a localhost login API,
-# and it roughly halves the build size — which matters because this machine
-# is short on disk space.
-actix-web = { version = "4", default-features = false, features = ["macros", "unicode"] }
+actix-web = "4"
 actix-cors = "0.7"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
